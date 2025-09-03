@@ -3,7 +3,7 @@
 #define ALIGNMENT_TO_UPPER_BOUNDARY(value, alignment) \
     ((alignment) == 0 ? (value) : \
      (typeof(value)) \
-     ((( (unsigned long)(value) + ((unsigned long)(alignment) - 1))) \
+     ((((unsigned long)(value) + ((unsigned long)(alignment) - 1))) \
      & ~((unsigned long)(alignment) - 1)))
 
 int main(void)
