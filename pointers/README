@@ -1,0 +1,56 @@
+To read C pointer declarations reliably, use the Clockwise/Spiral Rule (or read
+from the variable name outward, right-to-left):
+
+char *const *cmd_argv;
+
+1. Start at cmd_argv: cmd_argv is a...
+2. Move left to *: ...pointer to a...
+3. Move left to *const: ...constant pointer to a...
+4. Move left to char: ...char.
+
+
+What this means in practice
+---------------------------
+• cmd_argv (Modifiable): You can reassign cmd_argv to point somewhere else
+(e.g., cmd_argv++ is valid).
+
+• *cmd_argv (Read-only / Constant): Because cmd_argv points to a char *const
+(a constant pointer), you cannot overwrite the pointers inside the array it
+points to (e.g., cmd_argv[0] = "new" causes a compiler error).
+
+• **cmd_argv (Modifiable): The actual characters at the end of the chain are
+not const, so you can modify the string contents (e.g., cmd_argv[0][0] = 'X' is
+valid, assuming the string isn't stored in read-only memory).
+
+
+Quick Comparison
+----------------
+Declaration         ptr (Outer pointer)     *ptr (Inner pointer)        **ptr (Character data)
+------------------------------------------------------------------------------------------
+char **ptr          Modifiable              Modifiable	                Modifiable
+char *const *ptr    Modifiable	            Constant	                Modifiable
+char **const ptr    Constant                Modifiable                  Modifiable
+const char **ptr    Modifiable              Modifiable                  Constant
+
+'const_pointers_demo.c' is a complete, runnable C program that demonstrates
+every level of const with double pointers (including char *const *cmd_argv and
+const char *const *).
+
+Compile and execution
+---------------------
+[ ] gcc const_pointers_demo.c -o const_pointers_demo
+[ ] ./const_pointers_demo
+
+Key Takeaways from the Code
+---------------------------
+• Notice the stack arrays in main(): char arg0[] = "ls"; creates a modifiable
+array in memory. If you used char *args[] = {"ls", "-la"};, the strings would
+live in read-only memory, causing a segmentation fault at runtime when
+cmd_argv = 'X' runs—even though the compiler allows it.
+
+• Why const char *const * needs a cast: C allows converting char ** to
+char *const * automatically, because adding const to the first level of
+indirection is always safe. However, converting char ** to
+const char ** (or const char *const *) requires an explicit cast in C due to
+strict pointer-conversion rules designed to prevent accidentally writing a const
+pointer into a non-const slot.
